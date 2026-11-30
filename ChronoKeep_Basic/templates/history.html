@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Renewal History · ChronoKeep{% endblock %}
+{% block content %}
+<div class="page-heading compact-heading">
+  <div>
+    <a class="back-link" href="{{ url_for('dashboard') }}">← Back to dashboard</a>
+    <h1>Renewal History<span class="accent">.</span></h1>
+    <p class="muted">Audit trail for: <strong>{{ document.title }}</strong></p>
+  </div>
+</div>
+
+<section class="panel document-panel">
+  {% if history %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Recorded At</th>
+          <th>Previous Expiry</th>
+          <th>New Expiry</th>
+          <th>Renewal Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for h in history %}
+        <tr>
+          <td class="date-cell">{{ h.renewed_at }}</td>
+          <td class="date-cell">{{ h.previous_expiry_date }}</td>
+          <td class="date-cell"><strong>{{ h.new_expiry_date }}</strong></td>
+          <td>{{ h.notes or '—' }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-illustration">↻</div>
+    <h3>No renewal records found</h3>
+    <p>When you renew this document from the dashboard, its previous dates and notes will be logged here.</p>
+    <a class="button button-ghost" href="{{ url_for('dashboard') }}">Return to dashboard</a>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

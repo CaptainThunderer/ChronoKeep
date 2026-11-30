@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Sign in · ChronoKeep{% endblock %}
+{% block content %}
+<section class="auth-layout">
+  <div class="auth-intro">
+    <div class="eyebrow">ACADEMIC PROJECT</div>
+    <h1>Document Expiry &amp; Renewal Tracker<span class="accent">.</span></h1>
+    <p>A centralized web application designed to organize documentation, track upcoming expiration dates, and maintain renewal audit histories.</p>
+    
+    <div class="auth-features">
+      <div class="auth-feature-item">
+        <div class="auth-feature-icon">01</div>
+        <div class="auth-feature-text">
+          <strong>Dynamic Status Monitoring</strong>
+          <span>Calculates countdowns and categorizes documents by urgency level.</span>
+        </div>
+      </div>
+      <div class="auth-feature-item">
+        <div class="auth-feature-icon">02</div>
+        <div class="auth-feature-text">
+          <strong>Renewal Audit Trail</strong>
+          <span>Logs previous validity dates and notes whenever documents are extended.</span>
+        </div>
+      </div>
+      <div class="auth-feature-item">
+        <div class="auth-feature-icon">03</div>
+        <div class="auth-feature-text">
+          <strong>Per-User Data Isolation</strong>
+          <span>Secure password hashing with protected SQLite queries for each account.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel auth-panel">
+    <div class="panel-kicker">WELCOME BACK</div>
+    <h2>Sign in</h2>
+    <p class="muted">Access your private document workspace.</p>
+
+    <form method="post" class="form-stack">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>
+        Email address
+        <input type="email" name="email" autocomplete="email" required maxlength="254" value="{{ email or request.form.get('email', '') }}" placeholder="student@example.edu">
+      </label>
+      <label>
+        Password
+        <input type="password" name="password" autocomplete="current-password" required placeholder="Enter your password">
+      </label>
+      <button class="button button-primary button-wide" type="submit">Sign in</button>
+    </form>
+
+    <p class="auth-switch">Don't have an account? <a href="{{ url_for('register') }}">Create an account</a></p>
+  </div>
+</section>
+{% endblock %}

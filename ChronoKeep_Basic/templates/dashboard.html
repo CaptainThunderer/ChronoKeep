@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · ChronoKeep{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div>
+    <div class="eyebrow">DASHBOARD OVERVIEW</div>
+    <h1>Document Tracker<span class="accent">.</span></h1>
+    <p class="muted">Monitor expiration timelines and upcoming renewal requirements.</p>
+  </div>
+  <a class="button button-primary" href="{{ url_for('add_document') }}">+ Add document</a>
+</div>
+
+<!-- Summary statistics cards -->
+<section class="stat-grid">
+  <article class="stat-card">
+    <div class="stat-label">Total Documents</div>
+    <div class="stat-number">{{ counts.total }}</div>
+    <div class="stat-foot">Registered in workspace</div>
+    <div class="stat-icon">📄</div>
+  </article>
+  <article class="stat-card stat-danger">
+    <div class="stat-label">Expired</div>
+    <div class="stat-number">{{ counts.expired }}</div>
+    <div class="stat-foot">Requires immediate renewal</div>
+    <div class="stat-icon">⚠️</div>
+  </article>
+  <article class="stat-card stat-warning">
+    <div class="stat-label">Due Within 30 Days</div>
+    <div class="stat-number">{{ counts.soon }}</div>
+    <div class="stat-foot">Upcoming deadlines</div>
+    <div class="stat-icon">⏳</div>
+  </article>
+  <article class="stat-card stat-success">
+    <div class="stat-label">Valid</div>
+    <div class="stat-number">{{ counts.valid }}</div>
+    <div class="stat-foot">More than 30 days left</div>
+    <div class="stat-icon">✓</div>
+  </article>
+</section>
+
+<!-- Documents table and filtering controls -->
+<section class="panel document-panel">
+  <div class="section-heading">
+    <div>
+      <h2>Registered Documents</h2>
+      <p class="muted">Sorted by nearest expiration date.</p>
+    </div>
+    <div class="table-tools">
+      <input type="search" id="documentSearch" placeholder="Search by name, category, or notes…" aria-label="Search documents">
+      <select id="statusFilter" aria-label="Filter by status">
+        <option value="">All statuses</option>
+        <option value="Expired">Expired</option>
+        <option value="Expires today">Expires today</option>
+        <option value="Critical">Critical</option>
+        <option value="Due soon">Due soon</option>
+        <option value="Valid">Valid</option>
+      </select>
+    </div>
+  </div>
+
+  {% if documents %}
+  <div class="table-wrap">
+    <table id="documentsTable">
+      <thead>
+        <tr>
+          <th>Document</th>
+          <th>Category</th>
+          <th>Expiry Date</th>
+          <th>Countdown</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for d in documents %}
+        <tr data-search="{{ (d.title ~ ' ' ~ d.category ~ ' ' ~ (d.notes or ''))|lower }}" data-status="{{ d.status }}">
+          <td>
+            <div class="doc-title">{{ d.title }}</div>
+            <div class="doc-notes">{{ d.notes or 'No notes provided' }}</div>
+          </td>
+          <td><span class="category-chip">{{ d.category }}</span></td>
+          <td class="date-cell">{{ d.expiry_date }}</td>
+          <td>
+            {% if d.days_remaining < 0 %}
+              <strong class="days-danger">{{ -d.days_remaining }} days ago</strong>
+            {% elif d.days_remaining == 0 %}
+              <strong class="days-danger">Today</strong>
+            {% else %}
+              <strong>{{ d.days_remaining }} days</strong>
+            {% endif %}
+          </td>
+          <td>
+            <span class="status status-{{ d.status|lower|replace(' ', '-') }}">{{ d.status }}</span>
+          </td>
+          <td>
+            <div class="action-row">
+              <a class="small-action" href="{{ url_for('edit_document', document_id=d.id) }}">Edit</a>
+              <a class="small-action" href="{{ url_for('renewal_history', document_id=d.id) }}">History</a>
+              <button class="small-action renew-trigger" type="button" data-id="{{ d.id }}" data-title="{{ d.title|e }}" data-expiry="{{ d.expiry_date }}">Renew</button>
+              <form method="post" action="{{ url_for('delete_document', document_id=d.id) }}" onsubmit="return confirm('Are you sure you want to delete this document and its renewal history?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="small-action danger-action" type="submit">Delete</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div id="noSearchResults" class="empty-state hidden">
+    <h3>No matching documents</h3>
+    <p>Try adjusting your search keyword or clearing the status filter.</p>
+  </div>
+  {% else %}
+    <div class="empty-state">
+      <div class="empty-illustration">📋</div>
+      <h3>No documents registered yet</h3>
+      <p>Start tracking your certificates, identification, subscriptions, or warranties.</p>
+      <a class="button button-primary" href="{{ url_for('add_document') }}">Add your first document</a>
+    </div>
+  {% endif %}
+</section>
+
+<!-- Document renewal modal -->
+<div class="modal-backdrop hidden" id="renewModal" role="dialog" aria-modal="true" aria-labelledby="renewTitle">
+  <div class="panel modal-card">
+    <button class="modal-close" id="closeRenew" type="button" aria-label="Close modal">&times;</button>
+    <div class="panel-kicker">UPDATE EXPIRY</div>
+    <h2 id="renewTitle">Renew Document</h2>
+    <p class="muted" id="renewDocumentName"></p>
+
+    <form method="post" id="renewForm" class="form-stack">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>
+        New Expiry Date *
+        <input type="date" name="new_expiry_date" required>
+      </label>
+      <label>
+        Renewal Note (optional)
+        <textarea name="renewal_note" rows="3" maxlength="500" placeholder="e.g., Renewed for 1 year via university portal..."></textarea>
+      </label>
+      <button class="button button-primary button-wide" type="submit">Save Renewal</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

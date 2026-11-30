@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Create Account · ChronoKeep{% endblock %}
+{% block content %}
+<section class="auth-layout">
+  <div class="auth-intro">
+    <div class="eyebrow">NEW REGISTRATION</div>
+    <h1>Create Your Workspace<span class="accent">.</span></h1>
+    <p>Register your account to manage your certificates, identification, warranties, and subscriptions in one reliable dashboard.</p>
+    
+    <div class="auth-features">
+      <div class="auth-feature-item">
+        <div class="auth-feature-icon">✓</div>
+        <div class="auth-feature-text">
+          <strong>Local Persistence</strong>
+          <span>Zero external database servers required; uses built-in SQLite.</span>
+        </div>
+      </div>
+      <div class="auth-feature-item">
+        <div class="auth-feature-icon">✓</div>
+        <div class="auth-feature-text">
+          <strong>Instant Search &amp; Filter</strong>
+          <span>Quickly look up documents by title, category, or personal notes.</span>
+        </div>
+      </div>
+      <div class="auth-feature-item">
+        <div class="auth-feature-icon">✓</div>
+        <div class="auth-feature-text">
+          <strong>One-Click Renewal</strong>
+          <span>Easily update expiration dates while preserving previous timelines.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel auth-panel">
+    <div class="panel-kicker">GET STARTED</div>
+    <h2>Create account</h2>
+    <p class="muted">Enter your email and choose a secure password.</p>
+
+    <form method="post" class="form-stack">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>
+        Email address
+        <input type="email" name="email" autocomplete="email" required maxlength="254" value="{{ email or request.form.get('email', '') }}" placeholder="student@example.edu">
+      </label>
+      <label>
+        Password
+        <input type="password" name="password" autocomplete="new-password" required minlength="8" placeholder="At least 8 characters">
+      </label>
+      <label>
+        Confirm password
+        <input type="password" name="confirm_password" autocomplete="new-password" required minlength="8" placeholder="Re-type your password">
+      </label>
+      <button class="button button-primary button-wide" type="submit">Create account</button>
+    </form>
+
+    <p class="auth-switch">Already registered? <a href="{{ url_for('login') }}">Sign in</a></p>
+  </div>
+</section>
+{% endblock %}

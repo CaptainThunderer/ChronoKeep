@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Page Not Found · ChronoKeep{% endblock %}
+{% block content %}
+<section class="panel empty-state">
+  <div class="empty-illustration">404</div>
+  <h2>Resource Not Found</h2>
+  <p>The document or page you requested does not exist, or you do not have permission to view it.</p>
+  <a class="button button-primary" href="{{ url_for('dashboard') }}">Back to Dashboard</a>
+</section>
+{% endblock %}
